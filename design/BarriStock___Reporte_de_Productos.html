@@ -1,0 +1,304 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarriStock — Reporte de Productos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="f93fedeb89fc90de===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'light-primary': '#00652C',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#15803D',
+        'light-on-primary-container': '#D3FFD5',
+        'light-secondary': '#436648',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C4EDC6',
+        'light-on-secondary-container': '#496D4D',
+        'light-tertiary': '#97344A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B64C62',
+        'light-on-tertiary-container': '#FFF1F1',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FBF2',
+        'light-on-background': '#181D17',
+        'light-surface': '#F6FBF2',
+        'light-surface-dim': '#D6DCD3',
+        'light-surface-bright': '#F6FBF2',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F5EC',
+        'light-surface-container': '#EAEFE6',
+        'light-surface-container-high': '#E4EAE1',
+        'light-surface-container-highest': '#DFE4DB',
+        'light-on-surface': '#181D17',
+        'light-surface-variant': '#DAE6D7',
+        'light-on-surface-variant': '#3F493F',
+        'light-outline': '#6F7A6E',
+        'light-outline-variant': '#BECABC',
+        'light-inverse-surface': '#2C322C',
+        'light-inverse-on-surface': '#EDF2E9',
+        'light-inverse-primary': '#79DB8D',
+        'dark-primary': '#79DB8D',
+        'dark-on-primary': '#003916',
+        'dark-primary-container': '#15803D',
+        'dark-on-primary-container': '#D3FFD5',
+        'dark-secondary': '#A9D0AB',
+        'dark-on-secondary': '#14371D',
+        'dark-secondary-container': '#2E5134',
+        'dark-on-secondary-container': '#9BC29D',
+        'dark-tertiary': '#FFB2BD',
+        'dark-on-tertiary': '#630A25',
+        'dark-tertiary-container': '#B64C62',
+        'dark-on-tertiary-container': '#FFF1F1',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1510',
+        'dark-on-background': '#DFE4DB',
+        'dark-surface': '#0F1510',
+        'dark-surface-dim': '#0F1510',
+        'dark-surface-bright': '#353B34',
+        'dark-surface-container-lowest': '#0A0F0A',
+        'dark-surface-container-low': '#181D17',
+        'dark-surface-container': '#1B211B',
+        'dark-surface-container-high': '#262B26',
+        'dark-surface-container-highest': '#313630',
+        'dark-on-surface': '#DFE4DB',
+        'dark-surface-variant': '#3F493F',
+        'dark-on-surface-variant': '#BECABC',
+        'dark-outline': '#889487',
+        'dark-outline-variant': '#3F493F',
+        'dark-inverse-surface': '#DFE4DB',
+        'dark-inverse-on-surface': '#2C322C',
+        'dark-inverse-primary': '#006D30',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;family=Red+Hat+Display:wght@500;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body">
+  <div class="w-full max-w-md mx-auto min-h-screen flex flex-col bg-light-surface text-light-on-surface">
+    <header class="bg-light-primary-container text-light-on-primary px-gutter-lg py-gutter-md flex items-center justify-between sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md text-light-on-primary" aria-hidden="true">storefront</span>
+        <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-primary">BarriStock</span>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../07-alertas/Alertas.html" aria-label="Alertas de stock bajo" class="relative p-gutter-xs rounded-full text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">notifications</span>
+          <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-light-error border border-light-on-primary"></span>
+        </a>
+        <a href="../01-login-huella/InicioSesion.html" aria-label="Cuenta de tienda" class="p-gutter-xs rounded-full text-light-on-primary hover:bg-light-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">account_circle</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">Reporte de productos</h1>
+        <a href="../08-reportes/ReporteDiario.html" class="px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-primary">
+          <span data-design-text-token="label-md" class="text-label-md">Ver resumen</span>
+        </a>
+      </div>
+
+      <!-- Product performance cards -->
+      <ul class="flex flex-col gap-gutter-md">
+        <li class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">local_drink</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Leche entera</span>
+            </div>
+            <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary text-label-md tabular-nums">Stock: 20</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Vendidos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">32 uds</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ingresos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">$48.00</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ganancia</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary tabular-nums">$14.40</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">rice_bowl</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Arroz 1kg</span>
+            </div>
+            <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary text-label-md tabular-nums">Stock: 10</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Vendidos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">18 uds</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ingresos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">$36.00</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ganancia</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary tabular-nums">$10.80</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-outline-variant flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">water_drop</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Aceite 1L</span>
+            </div>
+            <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-primary text-label-md tabular-nums">Stock: 10</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Vendidos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">8 uds</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ingresos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">$24.00</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ganancia</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary tabular-nums">$6.40</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="p-gutter-lg rounded-lg bg-light-surface-container-lowest border border-light-error flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-light-error text-headline-md" aria-hidden="true">bakery_dining</span>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Pan francés</span>
+            </div>
+            <span data-design-text-token="label-md" class="px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container text-label-md tabular-nums">Stock: 2</span>
+          </div>
+          <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Vendidos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">24 uds</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ingresos</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-on-surface tabular-nums">$12.00</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="text-label-md text-light-on-surface-variant">Ganancia</span>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-light-primary tabular-nums">$3.40</span>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </main>
+
+    <nav aria-label="Navegación principal" class="bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-sm py-gutter-sm sticky bottom-0 z-20 grid grid-cols-5 items-center">
+      <a href="../02-inicio/Inicio.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">home</span>
+        <span data-design-text-token="label-md" class="text-label-md">Inicio</span>
+      </a>
+      <a href="../05-inventario/Inventario.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">inventory_2</span>
+        <span data-design-text-token="label-md" class="text-label-md">Inventario</span>
+      </a>
+      <a href="../03-venta-voz/VentaVoz.html" aria-label="Registrar venta por voz" class="flex flex-col items-center -mt-4">
+        <span class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary flex items-center justify-center border-2 border-light-surface-container-lowest">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">mic</span>
+        </span>
+      </a>
+      <a href="../06-compras/Compras.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-primary">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">shopping_cart</span>
+        <span data-design-text-token="label-md" class="text-label-md">Compras</span>
+      </a>
+      <a href="../08-reportes/ReporteDiario.html" aria-current="page" class="flex flex-col items-center gap-gutter-xs text-light-primary">
+        <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bar_chart</span>
+        <span data-design-text-token="label-md" class="text-label-md">Reportes</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

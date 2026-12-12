@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Store inventory product with stock thresholds, pricing, and daily sales totals.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated store owner UID."
+        },
+        "sku": {
+          "type": "string",
+          "description": "Product SKU identifier (e.g., SKU-001)."
+        },
+        "shortName": {
+          "type": "string",
+          "description": "Short display name for lists and drafts."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full product title for detail and report views."
+        },
+        "category": {
+          "type": "string",
+          "description": "Product category label."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["milk", "rice", "oil", "bread", "store"],
+          "description": "Icon identifier mapped to Material Symbols in UI."
+        },
+        "stock": {
+          "type": "integer",
+          "description": "Current stock unit count."
+        },
+        "minStock": {
+          "type": "integer",
+          "description": "Low-stock alert threshold."
+        },
+        "maxCapacity": {
+          "type": "integer",
+          "description": "Nominal capacity for progress bar display."
+        },
+        "salePrice": {
+          "type": "number",
+          "description": "Unit sale price."
+        },
+        "costPrice": {
+          "type": "number",
+          "description": "Unit purchase cost."
+        },
+        "soldUnits": {
+          "type": "integer",
+          "description": "Total units sold today."
+        },
+        "revenueTotal": {
+          "type": "number",
+          "description": "Total sales revenue today for this product."
+        },
+        "profitTotal": {
+          "type": "number",
+          "description": "Total profit today for this product."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "sku",
+        "shortName",
+        "fullName",
+        "category",
+        "iconKey",
+        "stock",
+        "minStock",
+        "maxCapacity",
+        "salePrice",
+        "costPrice",
+        "soldUnits",
+        "revenueTotal",
+        "profitTotal",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable inventory movement ledger entry for purchases and sales.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated store owner UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Document ID of the associated product."
+        },
+        "productName": {
+          "type": "string",
+          "description": "Product name snapshot at movement time."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["PURCHASE", "VOICE_SALE", "COUNTER_SALE"],
+          "description": "Movement category."
+        },
+        "label": {
+          "type": "string",
+          "description": "Spanish display title for movement."
+        },
+        "timeLabel": {
+          "type": "string",
+          "description": "Formatted day and time display label."
+        },
+        "quantityDelta": {
+          "type": "integer",
+          "description": "Signed quantity change (+ for purchase, - for sale)."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Monetary total associated with this movement."
+        },
+        "profit": {
+          "type": "number",
+          "description": "Profit earned if movement is a sale."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when recorded via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "productName",
+        "type",
+        "label",
+        "timeLabel",
+        "quantityDelta",
+        "amount",
+        "profit",
+        "createdAt"
+      ]
+    },
+    "DailyStats": {
+      "title": "DailyStats",
+      "description": "Aggregated daily store revenue, profit, purchase totals, and hourly chart buckets.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated store owner UID."
+        },
+        "salesTotal": {
+          "type": "number",
+          "description": "Total sales revenue today."
+        },
+        "profitTotal": {
+          "type": "number",
+          "description": "Total profit earned today."
+        },
+        "purchaseOrdersCount": {
+          "type": "integer",
+          "description": "Number of registered purchase orders today."
+        },
+        "purchasesTotal": {
+          "type": "number",
+          "description": "Total spend on purchases today."
+        },
+        "slot9": {
+          "type": "number",
+          "description": "Sales bucket at 9:00."
+        },
+        "slot12": {
+          "type": "number",
+          "description": "Sales bucket at 12:00."
+        },
+        "slot15": {
+          "type": "number",
+          "description": "Sales bucket at 15:00."
+        },
+        "slot18": {
+          "type": "number",
+          "description": "Sales bucket at 18:00."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "salesTotal",
+        "profitTotal",
+        "purchaseOrdersCount",
+        "purchasesTotal",
+        "slot9",
+        "slot12",
+        "slot15",
+        "slot18",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "User-scoped inventory products."
+    },
+    "/users/{userId}/movements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "User-scoped product stock movements."
+    },
+    "/users/{userId}/dailyStats/{statId}": {
+      "schema": { "$ref": "#/entities/DailyStats" },
+      "description": "User-scoped daily store financial stats."
+    }
+  }
+}

@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidProduct(data, userId) {
+      return data.userId == userId &&
+             data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 32 &&
+             data.shortName is string && data.shortName.size() >= 1 && data.shortName.size() <= 50 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 80 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.iconKey is string && data.iconKey in ['milk', 'rice', 'oil', 'bread', 'store'] &&
+             data.stock is int && data.stock >= 0 && data.stock <= 100000 &&
+             data.minStock is int && data.minStock >= 0 && data.minStock <= 100000 &&
+             data.maxCapacity is int && data.maxCapacity >= 1 && data.maxCapacity <= 100000 &&
+             data.salePrice is number && data.salePrice >= 0 && data.salePrice <= 100000 &&
+             data.costPrice is number && data.costPrice >= 0 && data.costPrice <= 100000 &&
+             data.soldUnits is int && data.soldUnits >= 0 && data.soldUnits <= 1000000 &&
+             data.revenueTotal is number && data.revenueTotal >= 0 && data.revenueTotal <= 10000000 &&
+             data.profitTotal is number && data.profitTotal >= 0 && data.profitTotal <= 10000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMovement(data, userId) {
+      return data.userId == userId &&
+             isValidId(data.productId) &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 80 &&
+             data.type is string && data.type in ['PURCHASE', 'VOICE_SALE', 'COUNTER_SALE'] &&
+             data.label is string && data.label.size() >= 1 && data.label.size() <= 80 &&
+             data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 40 &&
+             data.quantityDelta is int && data.quantityDelta != 0 && data.quantityDelta >= -10000 && data.quantityDelta <= 10000 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 1000000 &&
+             data.profit is number && data.profit >= 0 && data.profit <= 1000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDailyStats(data, userId) {
+      return data.userId == userId &&
+             data.salesTotal is number && data.salesTotal >= 0 && data.salesTotal <= 10000000 &&
+             data.profitTotal is number && data.profitTotal >= 0 && data.profitTotal <= 10000000 &&
+             data.purchaseOrdersCount is int && data.purchaseOrdersCount >= 0 && data.purchaseOrdersCount <= 1000000 &&
+             data.purchasesTotal is number && data.purchasesTotal >= 0 && data.purchasesTotal <= 10000000 &&
+             data.slot9 is number && data.slot9 >= 0 && data.slot9 <= 10000000 &&
+             data.slot12 is number && data.slot12 >= 0 && data.slot12 <= 10000000 &&
+             data.slot15 is number && data.slot15 >= 0 && data.slot15 <= 10000000 &&
+             data.slot18 is number && data.slot18 >= 0 && data.slot18 <= 10000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /products/{productId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(productId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'sku', 'shortName', 'fullName', 'category', 'iconKey',
+                           'stock', 'minStock', 'maxCapacity', 'salePrice', 'costPrice',
+                           'soldUnits', 'revenueTotal', 'profitTotal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'sku', 'shortName', 'fullName', 'category', 'iconKey',
+                           'stock', 'minStock', 'maxCapacity', 'salePrice', 'costPrice',
+                           'soldUnits', 'revenueTotal', 'profitTotal', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidProduct(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(productId) &&
+                         isValidProduct(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().sku == existing().sku &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'soldUnits', 'revenueTotal', 'profitTotal', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['stock', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(productId);
+      }
+
+      match /movements/{movementId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(movementId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(movementId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'productId', 'productName', 'type', 'label',
+                           'timeLabel', 'quantityDelta', 'amount', 'profit', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'productId', 'productName', 'type', 'label',
+                           'timeLabel', 'quantityDelta', 'amount', 'profit', 'createdAt'
+                         ]) &&
+                         isValidMovement(incoming(), userId) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId)/products/$(incoming().productId));
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(movementId);
+      }
+
+      match /dailyStats/{statId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(statId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(statId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'salesTotal', 'profitTotal', 'purchaseOrdersCount',
+                           'purchasesTotal', 'slot9', 'slot12', 'slot15', 'slot18',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'salesTotal', 'profitTotal', 'purchaseOrdersCount',
+                           'purchasesTotal', 'slot9', 'slot12', 'slot15', 'slot18',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidDailyStats(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(statId) &&
+                         isValidDailyStats(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['salesTotal', 'profitTotal', 'slot18', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['purchaseOrdersCount', 'purchasesTotal', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(statId);
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "BarriStock",
+  "description": "Control de inventario, ventas por voz, compras, alertas y reportes diarios para tiendas de barrio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
