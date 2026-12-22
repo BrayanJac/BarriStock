@@ -39,9 +39,14 @@ class BarriStockRepositoryTest {
         db.close()
     }
 
+    private suspend fun adjustmentCount() = db.storeDao()
+        .observeMovementsSince(0L).first()
+        .count { it.type == MovementType.ADJUSTMENT.name }
+
     @Test
     fun `updateProduct changes fields and keeps sku and sales totals`() = runBlocking {
         val before = db.storeDao().getProductById("prod_leche")!!
+        val adjustmentsBefore = adjustmentCount()
 
         repository.updateProduct(
             id = "prod_leche",
@@ -62,9 +67,8 @@ class BarriStockRepositoryTest {
         assertEquals(before.sku, after.sku)
         assertEquals(before.soldUnits, after.soldUnits)
         assertEquals(before.revenueTotal, after.revenueTotal, 0.001)
-        // No stock change -> no adjustment movement
-        val movements = repository.observeMovements().first()
-        assertTrue(movements.none { it.movementType == MovementType.ADJUSTMENT })
+        // No stock change -> no new adjustment movement
+        assertEquals(adjustmentsBefore, adjustmentCount())
     }
 
     @Test
@@ -83,10 +87,17 @@ class BarriStockRepositoryTest {
         ).getOrThrow()
 
         assertEquals(before.stock + 5, db.storeDao().getProductById("prod_arroz")!!.stock)
-        val adjustment = repository.observeMovements().first()
-            .first { it.movementType == MovementType.ADJUSTMENT }
-        assertEquals("prod_arroz", adjustment.productId)
+        val adjustment = repository.observeMovementsSince(0L).first()
+            .last { it.productId == "prod_arroz" && it.movementType == MovementType.ADJUSTMENT }
         assertEquals(5L, adjustment.quantityDelta)
+    }
+
+    @Test
+    fun `ensureSeeded loads the demo catalog once`() = runBlocking {
+        val first = repository.observeProducts().first().size
+        assertTrue(first >= 25)
+        repository.ensureSeeded().getOrThrow() // second call must not duplicate anything
+        assertEquals(first, repository.observeProducts().first().size)
     }
 
     @Test
@@ -101,9 +112,10 @@ class BarriStockRepositoryTest {
 
     @Test
     fun `deleteProduct removes the product`() = runBlocking {
+        val before = repository.observeProducts().first().size
         repository.deleteProduct("prod_aceite").getOrThrow()
 
         assertNull(db.storeDao().getProductById("prod_aceite"))
-        assertEquals(3, repository.observeProducts().first().size)
+        assertEquals(before - 1, repository.observeProducts().first().size)
     }
 }
