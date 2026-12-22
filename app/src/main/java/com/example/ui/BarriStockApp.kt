@@ -39,6 +39,7 @@ import com.example.ui.components.BarriStockBottomNav
 import com.example.ui.components.BarriStockDetailTopBar
 import com.example.ui.components.BarriStockTopBar
 import com.example.ui.components.NavTab
+import com.example.ui.screens.AccountScreen
 import com.example.ui.screens.AlertsScreen
 import com.example.ui.screens.DailyReportScreen
 import com.example.ui.screens.InventoryScreen
@@ -51,6 +52,7 @@ import com.example.ui.screens.VoiceSaleScreen
 import com.example.viewmodel.BarriStockViewModel
 
 object BarriStockRoutes {
+    const val ACCOUNT = "account"
     const val INVENTORY = "inventory"
     const val PRODUCT_DETAIL = "product_detail/{productId}"
     const val VOICE_SALE = "voice_sale"
@@ -118,6 +120,7 @@ fun BarriStockRoot() {
         !currentRoute.startsWith("product_detail/")
 
     val activeTab = when (currentRoute) {
+        BarriStockRoutes.ACCOUNT -> NavTab.ACCOUNT
         BarriStockRoutes.INVENTORY -> NavTab.INVENTORY
         BarriStockRoutes.PURCHASES -> NavTab.PURCHASES
         BarriStockRoutes.DAILY_REPORT, BarriStockRoutes.PRODUCT_REPORT -> NavTab.REPORTS
@@ -139,8 +142,7 @@ fun BarriStockRoot() {
                                 launchSingleTop = true
                             }
                         }
-                    },
-                    onAccountClick = viewModel::lockRegister
+                    }
                 )
             }
         },
@@ -183,6 +185,10 @@ fun BarriStockRoot() {
                     navController = navController,
                     startDestination = BarriStockRoutes.INVENTORY
                 ) {
+                    composable(BarriStockRoutes.ACCOUNT) {
+                        AccountScreen(onLogout = viewModel::lockRegister)
+                    }
+
                     composable(BarriStockRoutes.INVENTORY) {
                         InventoryScreen(
                             products = products,

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Remove
@@ -89,6 +90,7 @@ import java.util.Locale
 import kotlin.math.abs
 
 enum class NavTab {
+    ACCOUNT,
     INVENTORY,
     VOICE_SALE,
     PURCHASES,
@@ -177,7 +179,6 @@ fun formatMoney(amount: Double, forceDecimals: Boolean = true): String {
 fun BarriStockTopBar(
     hasLowStockAlert: Boolean,
     onAlertsClick: () -> Unit,
-    onAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -237,19 +238,6 @@ fun BarriStockTopBar(
                             )
                         }
                     }
-                }
-                IconButton(
-                    onClick = onAccountClick,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("topbar_account_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccountCircle,
-                        contentDescription = "Cuenta de tienda",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
                 }
             }
         }
@@ -332,6 +320,15 @@ fun BarriStockBottomNav(
                     .padding(horizontal = 4.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                BottomNavItem(
+                    label = "Cuenta",
+                    selected = activeTab == NavTab.ACCOUNT,
+                    selectedIcon = Icons.Filled.AccountCircle,
+                    unselectedIcon = Icons.Outlined.AccountCircle,
+                    tag = "nav_account",
+                    onClick = { onNavigate(NavTab.ACCOUNT) },
+                    modifier = Modifier.weight(1f)
+                )
                 BottomNavItem(
                     label = "Inventario",
                     selected = activeTab == NavTab.INVENTORY,

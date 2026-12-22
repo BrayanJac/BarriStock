@@ -19,6 +19,7 @@ fun NavController.navigateToTab(tab: NavTab) {
                 navigate(BarriStockRoutes.VOICE_SALE) { launchSingleTop = true }
             }
         }
+        NavTab.ACCOUNT -> navigateToTabRoot(BarriStockRoutes.ACCOUNT)
         NavTab.INVENTORY -> {
             if (currentRoute() != BarriStockRoutes.INVENTORY &&
                 !popBackStack(BarriStockRoutes.INVENTORY, inclusive = false)

@@ -30,6 +30,7 @@ class TabNavigationTest {
             nav = rememberNavController()
             NavHost(nav, startDestination = BarriStockRoutes.INVENTORY) {
                 composable(BarriStockRoutes.INVENTORY) { Text("inventory") }
+                composable(BarriStockRoutes.ACCOUNT) { Text("account") }
                 composable(BarriStockRoutes.PRODUCT_DETAIL) { Text("detail") }
                 composable(BarriStockRoutes.VOICE_SALE) { Text("voice") }
                 composable(BarriStockRoutes.PURCHASES) { Text("purchases") }
@@ -119,5 +120,17 @@ class TabNavigationTest {
         assertEquals(BarriStockRoutes.PURCHASES, route())
         tab(NavTab.INVENTORY)
         assertEquals(BarriStockRoutes.INVENTORY, route())
+    }
+
+    @Test
+    fun `account tab is reachable from every tab and returns to inventory`() {
+        listOf(NavTab.PURCHASES, NavTab.REPORTS, NavTab.INVENTORY).forEach { from ->
+            tab(from)
+            tab(NavTab.ACCOUNT)
+            assertEquals(BarriStockRoutes.ACCOUNT, route())
+            assertEquals(listOf(BarriStockRoutes.INVENTORY, BarriStockRoutes.ACCOUNT), stack())
+            tab(NavTab.INVENTORY)
+            assertEquals(BarriStockRoutes.INVENTORY, route())
+        }
     }
 }
