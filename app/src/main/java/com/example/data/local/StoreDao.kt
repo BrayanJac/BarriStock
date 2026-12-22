@@ -16,6 +16,9 @@ interface StoreDao {
     @Query("SELECT * FROM movements ORDER BY createdAtMillis DESC, id DESC LIMIT 50")
     fun observeMovements(): Flow<List<StockMovementEntity>>
 
+    @Query("SELECT * FROM movements WHERE createdAtMillis >= :sinceMillis ORDER BY createdAtMillis ASC")
+    fun observeMovementsSince(sinceMillis: Long): Flow<List<StockMovementEntity>>
+
     @Query("SELECT * FROM daily_stats WHERE id = 'today' LIMIT 1")
     fun observeDailyStats(): Flow<DailyStatsEntity?>
 

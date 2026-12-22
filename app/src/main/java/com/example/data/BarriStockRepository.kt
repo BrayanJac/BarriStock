@@ -33,6 +33,9 @@ class BarriStockRepository(
     fun observeMovements(): Flow<List<StockMovement>> =
         dao.observeMovements().map { list -> list.map { it.toDomain() } }
 
+    fun observeMovementsSince(sinceMillis: Long): Flow<List<StockMovement>> =
+        dao.observeMovementsSince(sinceMillis).map { list -> list.map { it.toDomain() } }
+
     fun observeDailyStats(): Flow<DailyStats?> =
         dao.observeDailyStats().map { it?.toDomain() }
 

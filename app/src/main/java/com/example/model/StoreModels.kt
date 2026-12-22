@@ -42,7 +42,8 @@ data class StockMovement(
     val timeLabel: String = "",
     val quantityDelta: Long = 0L,
     val amount: Double = 0.0,
-    val profit: Double = 0.0
+    val profit: Double = 0.0,
+    val createdAtMillis: Long = 0L
 ) {
     val movementType: MovementType
         get() = MovementType.fromRaw(type)

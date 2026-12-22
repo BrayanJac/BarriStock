@@ -81,6 +81,7 @@ fun BarriStockRoot() {
     val productsState by viewModel.productsState.collectAsStateWithLifecycle()
     val movementsState by viewModel.movementsState.collectAsStateWithLifecycle()
     val dailyStatsState by viewModel.dailyStatsState.collectAsStateWithLifecycle()
+    val reportState by viewModel.reportState.collectAsStateWithLifecycle()
     val inventoryFilter by viewModel.inventoryFilter.collectAsStateWithLifecycle()
     val voiceTranscript by viewModel.voiceTranscript.collectAsStateWithLifecycle()
     val isListening by viewModel.isListening.collectAsStateWithLifecycle()
@@ -319,7 +320,8 @@ fun BarriStockRoot() {
 
                     composable(BarriStockRoutes.DAILY_REPORT) {
                         DailyReportScreen(
-                            dailyStats = dailyStats,
+                            state = reportState,
+                            onPeriodChange = viewModel::setReportPeriod,
                             onOpenProductReport = {
                                 navController.navigate(BarriStockRoutes.PRODUCT_REPORT) {
                                     launchSingleTop = true
@@ -330,7 +332,8 @@ fun BarriStockRoot() {
 
                     composable(BarriStockRoutes.PRODUCT_REPORT) {
                         ProductReportScreen(
-                            products = products,
+                            state = reportState,
+                            onPeriodChange = viewModel::setReportPeriod,
                             onBackToSummary = {
                                 val popped = navController.popBackStack(BarriStockRoutes.DAILY_REPORT, inclusive = false)
                                 if (!popped) {
