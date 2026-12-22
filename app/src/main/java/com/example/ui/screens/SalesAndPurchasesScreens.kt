@@ -62,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,8 +80,10 @@ import com.example.ui.components.BarriStockDetailTopBar
 import com.example.ui.components.CenteredPageContainer
 import com.example.ui.components.EditableQuantityStepper
 import com.example.ui.components.QuantityStepper
+import com.example.ui.components.SearchBar
 import com.example.ui.components.formatMoney
 import com.example.ui.components.productIcon
+import com.example.util.matchesSearch
 import kotlinx.coroutines.delay
 
 @Composable
@@ -798,6 +801,8 @@ fun PurchasesScreen(
     onGoToInventory: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    val visibleProducts = products.filter { it.matchesSearch(searchQuery) }
     val totalUnits = products.sumOf { purchaseQuantities[it.id] ?: 0 }
     val totalCost = products.sumOf { (purchaseQuantities[it.id] ?: 0) * it.costPrice }
 
@@ -849,7 +854,34 @@ fun PurchasesScreen(
                     }
                 }
 
-                items(products, key = { it.id }) { product ->
+                item {
+                    SearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = "Buscar producto",
+                        tag = "purchases_search"
+                    )
+                }
+
+                if (visibleProducts.isEmpty()) {
+                    item {
+                        Text(
+                            text = if (searchQuery.isNotBlank()) {
+                                "Sin resultados para \"${searchQuery.trim()}\""
+                            } else {
+                                "Aún no hay productos registrados"
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 12.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
+
+                items(visibleProducts, key = { it.id }) { product ->
                     val qty = purchaseQuantities[product.id] ?: 0
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,

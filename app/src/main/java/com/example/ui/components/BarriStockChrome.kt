@@ -27,7 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Remove
@@ -35,7 +35,6 @@ import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.BakeryDining
 import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.LocalDrink
@@ -45,6 +44,22 @@ import androidx.compose.material.icons.outlined.RiceBowl
 import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.WaterDrop
+import androidx.compose.material.icons.outlined.Checkroom
+import androidx.compose.material.icons.outlined.ChildCare
+import androidx.compose.material.icons.outlined.DirectionsWalk
+import androidx.compose.material.icons.outlined.DryCleaning
+import androidx.compose.material.icons.outlined.Man
+import androidx.compose.material.icons.outlined.Watch
+import androidx.compose.material.icons.outlined.Woman
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Cookie
+import androidx.compose.material.icons.outlined.Eco
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SetMeal
+import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,20 +90,80 @@ import java.util.Locale
 import kotlin.math.abs
 
 enum class NavTab {
-    HOME,
+    ACCOUNT,
     INVENTORY,
     VOICE_SALE,
     PURCHASES,
     REPORTS
 }
 
-fun productIcon(iconKey: String): ImageVector = when (iconKey) {
-    "milk" -> Icons.Outlined.LocalDrink
-    "rice" -> Icons.Outlined.RiceBowl
-    "oil" -> Icons.Outlined.WaterDrop
-    "bread" -> Icons.Outlined.BakeryDining
-    "drinks" -> Icons.Outlined.LocalCafe
-    else -> Icons.Outlined.Storefront
+// Icon keys are stored in the DB (ProductEntity.iconKey), so existing keys must keep their meaning.
+// The form picks the icon from the selected category (see ProductFormDialog).
+private val productIconByKey: Map<String, ImageVector> = mapOf(
+    "milk" to Icons.Outlined.LocalDrink,
+    "rice" to Icons.Outlined.RiceBowl,
+    "oil" to Icons.Outlined.WaterDrop,
+    "bread" to Icons.Outlined.BakeryDining,
+    "drinks" to Icons.Outlined.LocalCafe,
+    "meat" to Icons.Outlined.SetMeal,
+    "produce" to Icons.Outlined.Eco,
+    "snacks" to Icons.Outlined.Cookie,
+    "cleaning" to Icons.Outlined.CleaningServices,
+    "hygiene" to Icons.Outlined.Spa,
+    "clothing" to Icons.Outlined.Checkroom,
+    "clothing_women" to Icons.Outlined.Woman,
+    "clothing_men" to Icons.Outlined.Man,
+    "clothing_kids" to Icons.Outlined.ChildCare,
+    "underwear" to Icons.Outlined.DryCleaning,
+    "footwear" to Icons.Outlined.DirectionsWalk,
+    "accessories" to Icons.Outlined.Watch,
+    "store" to Icons.Outlined.Storefront
+)
+
+fun productIcon(iconKey: String): ImageVector =
+    productIconByKey[iconKey] ?: Icons.Outlined.Storefront
+
+@Composable
+fun SearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    tag: String = "search_bar"
+) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(placeholder) },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Outlined.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        imageVector = Icons.Outlined.Close,
+                        contentDescription = "Borrar búsqueda",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = CircleShape,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        ),
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag(tag)
+    )
 }
 
 fun formatMoney(amount: Double, forceDecimals: Boolean = true): String {
@@ -104,7 +179,6 @@ fun formatMoney(amount: Double, forceDecimals: Boolean = true): String {
 fun BarriStockTopBar(
     hasLowStockAlert: Boolean,
     onAlertsClick: () -> Unit,
-    onAccountClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -164,19 +238,6 @@ fun BarriStockTopBar(
                             )
                         }
                     }
-                }
-                IconButton(
-                    onClick = onAccountClick,
-                    modifier = Modifier
-                        .minimumInteractiveComponentSize()
-                        .testTag("topbar_account_button")
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.AccountCircle,
-                        contentDescription = "Cuenta de tienda",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(24.dp)
-                    )
                 }
             }
         }
@@ -260,12 +321,12 @@ fun BarriStockBottomNav(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BottomNavItem(
-                    label = "Inicio",
-                    selected = activeTab == NavTab.HOME,
-                    selectedIcon = Icons.Filled.Home,
-                    unselectedIcon = Icons.Outlined.Home,
-                    tag = "nav_home",
-                    onClick = { onNavigate(NavTab.HOME) },
+                    label = "Cuenta",
+                    selected = activeTab == NavTab.ACCOUNT,
+                    selectedIcon = Icons.Filled.AccountCircle,
+                    unselectedIcon = Icons.Outlined.AccountCircle,
+                    tag = "nav_account",
+                    onClick = { onNavigate(NavTab.ACCOUNT) },
                     modifier = Modifier.weight(1f)
                 )
                 BottomNavItem(

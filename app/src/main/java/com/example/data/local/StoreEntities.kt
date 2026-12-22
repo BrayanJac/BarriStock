@@ -63,7 +63,8 @@ data class StockMovementEntity(
         timeLabel = timeLabel,
         quantityDelta = quantityDelta,
         amount = amount,
-        profit = profit
+        profit = profit,
+        createdAtMillis = createdAtMillis
     )
 }
 

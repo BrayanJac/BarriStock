@@ -33,127 +33,15 @@ class BarriStockRepository(
     fun observeMovements(): Flow<List<StockMovement>> =
         dao.observeMovements().map { list -> list.map { it.toDomain() } }
 
+    fun observeMovementsSince(sinceMillis: Long): Flow<List<StockMovement>> =
+        dao.observeMovementsSince(sinceMillis).map { list -> list.map { it.toDomain() } }
+
     fun observeDailyStats(): Flow<DailyStats?> =
         dao.observeDailyStats().map { it?.toDomain() }
 
     suspend fun ensureSeeded(): Result<Unit> = try {
-        val now = System.currentTimeMillis()
-        val seedProducts = listOf(
-            ProductEntity(
-                id = "prod_leche",
-                sku = "SKU-001",
-                shortName = "Leche",
-                fullName = "Leche entera 1L",
-                category = "Lácteos",
-                iconKey = "milk",
-                stock = 20L,
-                minStock = 6L,
-                maxCapacity = 25L,
-                salePrice = 1.50,
-                costPrice = 1.05,
-                soldUnits = 32L,
-                revenueTotal = 48.00,
-                profitTotal = 14.40
-            ),
-            ProductEntity(
-                id = "prod_arroz",
-                sku = "SKU-002",
-                shortName = "Arroz",
-                fullName = "Arroz 1kg",
-                category = "Granos",
-                iconKey = "rice",
-                stock = 10L,
-                minStock = 5L,
-                maxCapacity = 20L,
-                salePrice = 2.00,
-                costPrice = 1.40,
-                soldUnits = 18L,
-                revenueTotal = 36.00,
-                profitTotal = 10.80
-            ),
-            ProductEntity(
-                id = "prod_aceite",
-                sku = "SKU-003",
-                shortName = "Aceite",
-                fullName = "Aceite 1L",
-                category = "Despensa",
-                iconKey = "oil",
-                stock = 10L,
-                minStock = 4L,
-                maxCapacity = 20L,
-                salePrice = 3.00,
-                costPrice = 2.20,
-                soldUnits = 8L,
-                revenueTotal = 24.00,
-                profitTotal = 6.40
-            ),
-            ProductEntity(
-                id = "prod_pan",
-                sku = "SKU-004",
-                shortName = "Pan",
-                fullName = "Pan francés",
-                category = "Panadería",
-                iconKey = "bread",
-                stock = 2L,
-                minStock = 6L,
-                maxCapacity = 16L,
-                salePrice = 0.50,
-                costPrice = 0.36,
-                soldUnits = 24L,
-                revenueTotal = 12.00,
-                profitTotal = 3.40
-            )
-        )
-
-        val seedMovements = listOf(
-            StockMovementEntity(
-                productId = "prod_leche",
-                productName = "Leche entera 1L",
-                type = MovementType.PURCHASE.name,
-                label = "Compra registrada",
-                timeLabel = "Hoy · 08:15",
-                quantityDelta = 20L,
-                amount = 21.00,
-                profit = 0.0,
-                createdAtMillis = now - 3000L
-            ),
-            StockMovementEntity(
-                productId = "prod_leche",
-                productName = "Leche entera 1L",
-                type = MovementType.VOICE_SALE.name,
-                label = "Venta por voz",
-                timeLabel = "Hoy · 10:24",
-                quantityDelta = -2L,
-                amount = 3.00,
-                profit = 0.90,
-                createdAtMillis = now - 2000L
-            ),
-            StockMovementEntity(
-                productId = "prod_leche",
-                productName = "Leche entera 1L",
-                type = MovementType.COUNTER_SALE.name,
-                label = "Venta en mostrador",
-                timeLabel = "Ayer · 18:40",
-                quantityDelta = -4L,
-                amount = 6.00,
-                profit = 1.80,
-                createdAtMillis = now - 1000L
-            )
-        )
-
-        val seedStats = DailyStatsEntity(
-            id = "today",
-            salesTotal = 120.0,
-            profitTotal = 35.0,
-            purchaseOrdersCount = 3L,
-            purchasesTotal = 85.0,
-            slot9 = 22.0,
-            slot12 = 30.0,
-            slot15 = 32.0,
-            slot18 = 36.0
-        )
-
-        dao.seedInitialData(seedProducts, seedMovements, seedStats)
+        val seed = SeedData.build(System.currentTimeMillis())
+        dao.seedInitialData(seed.products, seed.movements, seed.stats)
         Result.success(Unit)
     } catch (e: CancellationException) {
         throw e
@@ -368,6 +256,73 @@ class BarriStockRepository(
         }
 
         dao.addProductTransaction(entity, initialMovement)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun updateProduct(
+        id: String,
+        name: String,
+        category: String,
+        iconKey: String,
+        stock: Long,
+        minStock: Long,
+        salePrice: Double,
+        costPrice: Double
+    ): Result<Unit> = try {
+        val cleanName = name.trim()
+        require(cleanName.isNotEmpty()) { "Ingresa el nombre del producto." }
+        require(stock >= 0L) { "El stock no puede ser negativo." }
+        require(minStock >= 0L) { "El stock mínimo no puede ser negativo." }
+        require(salePrice > 0.0) { "El precio de venta debe ser mayor a $0." }
+        require(costPrice >= 0.0) { "El costo no puede ser negativo." }
+
+        val current = dao.getProductById(id) ?: error("El producto ya no existe.")
+        val nowMillis = System.currentTimeMillis()
+
+        val updated = current.copy(
+            shortName = cleanName.split(Regex("\\s+")).take(2).joinToString(" "),
+            fullName = cleanName,
+            category = category.trim().ifEmpty { "Despensa" },
+            iconKey = iconKey,
+            stock = stock,
+            minStock = minStock,
+            maxCapacity = maxOf(current.maxCapacity, stock, minStock * 3L),
+            salePrice = roundMoney(salePrice),
+            costPrice = roundMoney(costPrice)
+        )
+
+        val delta = stock - current.stock
+        val adjustment = if (delta != 0L) {
+            val nowLabel = "Hoy · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(nowMillis))}"
+            StockMovementEntity(
+                productId = id,
+                productName = cleanName,
+                type = MovementType.ADJUSTMENT.name,
+                label = "Ajuste de inventario",
+                timeLabel = nowLabel,
+                quantityDelta = delta,
+                amount = 0.0,
+                profit = 0.0,
+                createdAtMillis = nowMillis
+            )
+        } else {
+            null
+        }
+
+        dao.updateProductTransaction(updated, adjustment)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteProduct(id: String): Result<Unit> = try {
+        dao.deleteProductById(id)
         Result.success(Unit)
     } catch (e: CancellationException) {
         throw e

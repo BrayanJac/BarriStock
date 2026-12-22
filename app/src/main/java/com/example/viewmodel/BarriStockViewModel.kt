@@ -12,15 +12,22 @@ import com.example.model.Product
 import com.example.model.PurchaseLineItem
 import com.example.model.StockMovement
 import com.example.model.UiState
+import com.example.report.ReportCalculator
+import com.example.report.ReportData
+import com.example.report.ReportPeriod
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.util.TimeZone
 
 class BarriStockViewModel(
     private val repository: BarriStockRepository
@@ -66,6 +73,44 @@ class BarriStockViewModel(
             started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
             initialValue = UiState.Loading
         )
+
+    // Reports: everything is derived from the movement history (no extra tables).
+    private val _reportPeriod = MutableStateFlow(ReportPeriod.WEEK)
+    val reportPeriod: StateFlow<ReportPeriod> = _reportPeriod.asStateFlow()
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val reportState: StateFlow<UiState<ReportData>> = _reportPeriod
+        .flatMapLatest { period ->
+            val zone = TimeZone.getDefault()
+            val since = ReportCalculator.queryStart(period, System.currentTimeMillis(), zone)
+            combine(
+                repository.observeMovementsSince(since),
+                repository.observeProducts()
+            ) { movements, products ->
+                val data = ReportCalculator.build(
+                    period = period,
+                    movements = movements,
+                    products = products,
+                    now = System.currentTimeMillis(),
+                    zone = zone
+                )
+                UiState.Success(data) as UiState<ReportData>
+            }
+        }
+        .catch { error ->
+            if (error is CancellationException) throw error
+            Log.w(TAG, "Error building reports", error)
+            emit(UiState.Error(error.message ?: "Error al cargar los reportes"))
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+            initialValue = UiState.Loading
+        )
+
+    fun setReportPeriod(period: ReportPeriod) {
+        _reportPeriod.value = period
+    }
 
     // Login / lock state: fingerprint OR key "BarriStock"
     private val _isRegisterUnlocked = MutableStateFlow(false)
@@ -307,6 +352,62 @@ class BarriStockViewModel(
             }.onFailure { err ->
                 _isSubmitting.value = false
                 onError(err.localizedMessage ?: "No se pudo guardar el producto")
+            }
+        }
+    }
+
+    fun updateProduct(
+        id: String,
+        name: String,
+        category: String,
+        iconKey: String,
+        stock: Long,
+        minStock: Long,
+        salePrice: Double,
+        costPrice: Double,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (_isSubmitting.value) return
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            repository.updateProduct(
+                id = id,
+                name = name,
+                category = category,
+                iconKey = iconKey,
+                stock = stock,
+                minStock = minStock,
+                salePrice = salePrice,
+                costPrice = costPrice
+            ).onSuccess {
+                _isSubmitting.value = false
+                // Draft lines keep a copy of price/cost/max stock; drop stale ones for this product.
+                _draftItems.value = _draftItems.value.filterNot { it.productId == id }
+                onSuccess()
+            }.onFailure { err ->
+                _isSubmitting.value = false
+                onError(err.localizedMessage ?: "No se pudo actualizar el producto")
+            }
+        }
+    }
+
+    fun deleteProduct(
+        id: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (_isSubmitting.value) return
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            repository.deleteProduct(id).onSuccess {
+                _isSubmitting.value = false
+                _purchaseQuantities.value = _purchaseQuantities.value - id
+                _draftItems.value = _draftItems.value.filterNot { it.productId == id }
+                onSuccess()
+            }.onFailure { err ->
+                _isSubmitting.value = false
+                onError(err.localizedMessage ?: "No se pudo eliminar el producto")
             }
         }
     }

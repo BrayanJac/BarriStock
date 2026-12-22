@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -40,9 +39,9 @@ import com.example.ui.components.BarriStockBottomNav
 import com.example.ui.components.BarriStockDetailTopBar
 import com.example.ui.components.BarriStockTopBar
 import com.example.ui.components.NavTab
+import com.example.ui.screens.AccountScreen
 import com.example.ui.screens.AlertsScreen
 import com.example.ui.screens.DailyReportScreen
-import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.InventoryScreen
 import com.example.ui.screens.LoginScreen
 import com.example.ui.screens.ProductDetailScreen
@@ -53,7 +52,7 @@ import com.example.ui.screens.VoiceSaleScreen
 import com.example.viewmodel.BarriStockViewModel
 
 object BarriStockRoutes {
-    const val HOME = "home"
+    const val ACCOUNT = "account"
     const val INVENTORY = "inventory"
     const val PRODUCT_DETAIL = "product_detail/{productId}"
     const val VOICE_SALE = "voice_sale"
@@ -84,6 +83,7 @@ fun BarriStockRoot() {
     val productsState by viewModel.productsState.collectAsStateWithLifecycle()
     val movementsState by viewModel.movementsState.collectAsStateWithLifecycle()
     val dailyStatsState by viewModel.dailyStatsState.collectAsStateWithLifecycle()
+    val reportState by viewModel.reportState.collectAsStateWithLifecycle()
     val inventoryFilter by viewModel.inventoryFilter.collectAsStateWithLifecycle()
     val voiceTranscript by viewModel.voiceTranscript.collectAsStateWithLifecycle()
     val isListening by viewModel.isListening.collectAsStateWithLifecycle()
@@ -106,47 +106,9 @@ fun BarriStockRoot() {
 
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: BarriStockRoutes.HOME
+    val currentRoute = backStackEntry?.destination?.route ?: BarriStockRoutes.INVENTORY
 
-    fun navigateToMenuRoot(destination: String) {
-        if (currentRoute == destination) return
-        navController.navigate(destination) {
-            popUpTo(destination) {
-                inclusive = true
-                saveState = false
-            }
-            launchSingleTop = true
-            restoreState = false
-        }
-    }
-
-    fun navigateTopTab(tab: NavTab) {
-        when (tab) {
-            NavTab.VOICE_SALE -> {
-                if (currentRoute != BarriStockRoutes.VOICE_SALE) {
-                    navController.navigate(BarriStockRoutes.VOICE_SALE) {
-                        launchSingleTop = true
-                    }
-                }
-            }
-            NavTab.HOME -> {
-                if (currentRoute != BarriStockRoutes.HOME) {
-                    val popped = navController.popBackStack(BarriStockRoutes.HOME, inclusive = false)
-                    if (!popped) {
-                        navController.navigate(BarriStockRoutes.HOME) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                inclusive = true
-                            }
-                            launchSingleTop = true
-                        }
-                    }
-                }
-            }
-            NavTab.INVENTORY -> navigateToMenuRoot(BarriStockRoutes.INVENTORY)
-            NavTab.PURCHASES -> navigateToMenuRoot(BarriStockRoutes.PURCHASES)
-            NavTab.REPORTS -> navigateToMenuRoot(BarriStockRoutes.DAILY_REPORT)
-        }
-    }
+    fun navigateTopTab(tab: NavTab) = navController.navigateToTab(tab)
 
     val products: List<Product> = (productsState as? UiState.Success)?.data ?: emptyList()
     val movements: List<StockMovement> = (movementsState as? UiState.Success)?.data ?: emptyList()
@@ -158,11 +120,11 @@ fun BarriStockRoot() {
         !currentRoute.startsWith("product_detail/")
 
     val activeTab = when (currentRoute) {
-        BarriStockRoutes.HOME -> NavTab.HOME
+        BarriStockRoutes.ACCOUNT -> NavTab.ACCOUNT
         BarriStockRoutes.INVENTORY -> NavTab.INVENTORY
         BarriStockRoutes.PURCHASES -> NavTab.PURCHASES
         BarriStockRoutes.DAILY_REPORT, BarriStockRoutes.PRODUCT_REPORT -> NavTab.REPORTS
-        else -> NavTab.HOME
+        else -> NavTab.INVENTORY
     }
 
     Scaffold(
@@ -173,15 +135,14 @@ fun BarriStockRoot() {
                 BarriStockTopBar(
                     hasLowStockAlert = lowStockCount > 0,
                     onAlertsClick = {
-                        if (currentRoute == BarriStockRoutes.ALERTS) {
+                        if (navController.currentRoute() == BarriStockRoutes.ALERTS) {
                             navController.popBackStack()
                         } else {
                             navController.navigate(BarriStockRoutes.ALERTS) {
                                 launchSingleTop = true
                             }
                         }
-                    },
-                    onAccountClick = viewModel::lockRegister
+                    }
                 )
             }
         },
@@ -222,22 +183,10 @@ fun BarriStockRoot() {
             } else {
                 NavHost(
                     navController = navController,
-                    startDestination = BarriStockRoutes.HOME
+                    startDestination = BarriStockRoutes.INVENTORY
                 ) {
-                    composable(BarriStockRoutes.HOME) {
-                        HomeScreen(
-                            dailyStats = dailyStats,
-                            lowStockCount = lowStockCount,
-                            onOpenVoiceSale = { navController.navigate(BarriStockRoutes.VOICE_SALE) },
-                            onOpenInventory = { navigateTopTab(NavTab.INVENTORY) },
-                            onOpenPurchases = { navigateTopTab(NavTab.PURCHASES) },
-                            onOpenAlerts = {
-                                navController.navigate(BarriStockRoutes.ALERTS) {
-                                    launchSingleTop = true
-                                }
-                            },
-                            onOpenReports = { navigateTopTab(NavTab.REPORTS) }
-                        )
+                    composable(BarriStockRoutes.ACCOUNT) {
+                        AccountScreen(onLogout = viewModel::lockRegister)
                     }
 
                     composable(BarriStockRoutes.INVENTORY) {
@@ -295,10 +244,14 @@ fun BarriStockRoot() {
                             ProductDetailScreen(
                                 product = selectedProduct,
                                 movements = movements,
+                                isSubmitting = isSubmitting,
                                 onRestockClick = { id ->
                                     viewModel.prefillRestockProduct(id)
                                     navigateTopTab(NavTab.PURCHASES)
                                 },
+                                onUpdateProduct = viewModel::updateProduct,
+                                onDeleteProduct = viewModel::deleteProduct,
+                                onDeleted = { navController.popBackStack() },
                                 modifier = Modifier.padding(detailPadding)
                             )
                         }
@@ -335,7 +288,7 @@ fun BarriStockRoot() {
                             onViewReportClick = {
                                 viewModel.resetSaleConfirmation()
                                 navController.navigate(BarriStockRoutes.DAILY_REPORT) {
-                                    popUpTo(BarriStockRoutes.HOME) {
+                                    popUpTo(BarriStockRoutes.INVENTORY) {
                                         inclusive = false
                                     }
                                     launchSingleTop = true
@@ -373,7 +326,8 @@ fun BarriStockRoot() {
 
                     composable(BarriStockRoutes.DAILY_REPORT) {
                         DailyReportScreen(
-                            dailyStats = dailyStats,
+                            state = reportState,
+                            onPeriodChange = viewModel::setReportPeriod,
                             onOpenProductReport = {
                                 navController.navigate(BarriStockRoutes.PRODUCT_REPORT) {
                                     launchSingleTop = true
@@ -384,11 +338,12 @@ fun BarriStockRoot() {
 
                     composable(BarriStockRoutes.PRODUCT_REPORT) {
                         ProductReportScreen(
-                            products = products,
+                            state = reportState,
+                            onPeriodChange = viewModel::setReportPeriod,
                             onBackToSummary = {
                                 val popped = navController.popBackStack(BarriStockRoutes.DAILY_REPORT, inclusive = false)
                                 if (!popped) {
-                                    navigateToMenuRoot(BarriStockRoutes.DAILY_REPORT)
+                                    navigateTopTab(NavTab.REPORTS)
                                 }
                             },
                             onProductClick = { productId ->
