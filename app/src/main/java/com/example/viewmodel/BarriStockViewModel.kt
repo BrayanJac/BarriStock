@@ -311,6 +311,62 @@ class BarriStockViewModel(
         }
     }
 
+    fun updateProduct(
+        id: String,
+        name: String,
+        category: String,
+        iconKey: String,
+        stock: Long,
+        minStock: Long,
+        salePrice: Double,
+        costPrice: Double,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (_isSubmitting.value) return
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            repository.updateProduct(
+                id = id,
+                name = name,
+                category = category,
+                iconKey = iconKey,
+                stock = stock,
+                minStock = minStock,
+                salePrice = salePrice,
+                costPrice = costPrice
+            ).onSuccess {
+                _isSubmitting.value = false
+                // Draft lines keep a copy of price/cost/max stock; drop stale ones for this product.
+                _draftItems.value = _draftItems.value.filterNot { it.productId == id }
+                onSuccess()
+            }.onFailure { err ->
+                _isSubmitting.value = false
+                onError(err.localizedMessage ?: "No se pudo actualizar el producto")
+            }
+        }
+    }
+
+    fun deleteProduct(
+        id: String,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) {
+        if (_isSubmitting.value) return
+        viewModelScope.launch {
+            _isSubmitting.value = true
+            repository.deleteProduct(id).onSuccess {
+                _isSubmitting.value = false
+                _purchaseQuantities.value = _purchaseQuantities.value - id
+                _draftItems.value = _draftItems.value.filterNot { it.productId == id }
+                onSuccess()
+            }.onFailure { err ->
+                _isSubmitting.value = false
+                onError(err.localizedMessage ?: "No se pudo eliminar el producto")
+            }
+        }
+    }
+
     fun resetPurchaseConfirmation() {
         _purchaseConfirmed.value = false
     }

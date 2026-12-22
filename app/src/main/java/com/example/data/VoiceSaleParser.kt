@@ -2,7 +2,7 @@ package com.example.data
 
 import com.example.model.DraftLineItem
 import com.example.model.Product
-import java.text.Normalizer
+import com.example.util.normalizeText
 
 object VoiceSaleParser {
 
@@ -32,7 +32,7 @@ object VoiceSaleParser {
 
     fun parseTranscript(transcript: String, products: List<Product>): List<DraftLineItem> {
         if (products.isEmpty()) return emptyList()
-        val normalized = normalize(transcript)
+        val normalized = normalizeText(transcript)
         val tokens = normalized.split(Regex("\\s+")).filter { it.isNotBlank() }
 
         val quantitiesByProductId = linkedMapOf<String, Int>()
@@ -131,8 +131,8 @@ object VoiceSaleParser {
             else -> token
         }
         for (product in products) {
-            val shortNorm = normalize(product.shortName)
-            val fullWords = normalize(product.fullName).split(" ").filter { it.length >= 2 }
+            val shortNorm = normalizeText(product.shortName)
+            val fullWords = normalizeText(product.fullName).split(" ").filter { it.length >= 2 }
             val aliases = productAliases[shortNorm] ?: listOf(shortNorm)
             if (token in aliases ||
                 singularToken in aliases ||
@@ -144,13 +144,5 @@ object VoiceSaleParser {
             }
         }
         return null
-    }
-
-    private fun normalize(input: String): String {
-        val decomposed = Normalizer.normalize(input.lowercase(), Normalizer.Form.NFD)
-        return decomposed
-            .replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "")
-            .replace(Regex("[^a-z0-9\\s]"), " ")
-            .trim()
     }
 }

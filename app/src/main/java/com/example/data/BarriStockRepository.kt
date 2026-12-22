@@ -375,5 +375,72 @@ class BarriStockRepository(
         Result.failure(e)
     }
 
+    suspend fun updateProduct(
+        id: String,
+        name: String,
+        category: String,
+        iconKey: String,
+        stock: Long,
+        minStock: Long,
+        salePrice: Double,
+        costPrice: Double
+    ): Result<Unit> = try {
+        val cleanName = name.trim()
+        require(cleanName.isNotEmpty()) { "Ingresa el nombre del producto." }
+        require(stock >= 0L) { "El stock no puede ser negativo." }
+        require(minStock >= 0L) { "El stock mínimo no puede ser negativo." }
+        require(salePrice > 0.0) { "El precio de venta debe ser mayor a $0." }
+        require(costPrice >= 0.0) { "El costo no puede ser negativo." }
+
+        val current = dao.getProductById(id) ?: error("El producto ya no existe.")
+        val nowMillis = System.currentTimeMillis()
+
+        val updated = current.copy(
+            shortName = cleanName.split(Regex("\\s+")).take(2).joinToString(" "),
+            fullName = cleanName,
+            category = category.trim().ifEmpty { "Despensa" },
+            iconKey = iconKey,
+            stock = stock,
+            minStock = minStock,
+            maxCapacity = maxOf(current.maxCapacity, stock, minStock * 3L),
+            salePrice = roundMoney(salePrice),
+            costPrice = roundMoney(costPrice)
+        )
+
+        val delta = stock - current.stock
+        val adjustment = if (delta != 0L) {
+            val nowLabel = "Hoy · ${SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(nowMillis))}"
+            StockMovementEntity(
+                productId = id,
+                productName = cleanName,
+                type = MovementType.ADJUSTMENT.name,
+                label = "Ajuste de inventario",
+                timeLabel = nowLabel,
+                quantityDelta = delta,
+                amount = 0.0,
+                profit = 0.0,
+                createdAtMillis = nowMillis
+            )
+        } else {
+            null
+        }
+
+        dao.updateProductTransaction(updated, adjustment)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    suspend fun deleteProduct(id: String): Result<Unit> = try {
+        dao.deleteProductById(id)
+        Result.success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
     private fun roundMoney(value: Double): Double = (value * 100.0).roundToLong() / 100.0
 }

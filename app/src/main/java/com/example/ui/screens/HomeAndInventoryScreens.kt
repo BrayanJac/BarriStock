@@ -29,14 +29,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.AddCircleOutline
-import androidx.compose.material.icons.outlined.AddShoppingCart
-import androidx.compose.material.icons.outlined.BarChart
-import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Mic
-import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.PointOfSale
-import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -47,6 +46,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,201 +66,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.model.DailyStats
 import com.example.model.InventoryFilter
 import com.example.model.MovementType
 import com.example.model.Product
 import com.example.model.StockMovement
 import com.example.ui.components.CenteredPageContainer
+import com.example.ui.components.SearchBar
 import com.example.ui.components.formatMoney
 import com.example.ui.components.productIcon
-
-@Composable
-fun HomeScreen(
-    dailyStats: DailyStats,
-    lowStockCount: Int,
-    onOpenVoiceSale: () -> Unit,
-    onOpenInventory: () -> Unit,
-    onOpenPurchases: () -> Unit,
-    onOpenAlerts: () -> Unit,
-    onOpenReports: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    CenteredPageContainer(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "Panel principal",
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "Tienda La Esquina · Turno activo",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        shape = CircleShape
-                    ) {
-                        Text(
-                            text = "Hoy: ${formatMoney(dailyStats.salesTotal, forceDecimals = false)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
-                }
-            }
-
-            item {
-                HomeModuleCard(
-                    title = "Ventas",
-                    subtitle = "Dictar por voz o crear borrador",
-                    icon = Icons.Outlined.ShoppingCart,
-                    iconContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                    iconTint = MaterialTheme.colorScheme.onPrimary,
-                    subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    tag = "home_card_sales",
-                    onClick = onOpenVoiceSale
-                )
-            }
-
-            item {
-                HomeModuleCard(
-                    title = "Inventario",
-                    subtitle = "Control de productos y existencias",
-                    icon = Icons.Outlined.Inventory2,
-                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    tag = "home_card_inventory",
-                    onClick = onOpenInventory
-                )
-            }
-
-            item {
-                HomeModuleCard(
-                    title = "Compras",
-                    subtitle = "Registrar ingreso de mercadería",
-                    icon = Icons.Outlined.AddShoppingCart,
-                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    tag = "home_card_purchases",
-                    onClick = onOpenPurchases
-                )
-            }
-
-            item {
-                val alertSubtitle = when (lowStockCount) {
-                    0 -> "Todo el inventario está al día"
-                    1 -> "1 producto con stock bajo"
-                    else -> "$lowStockCount productos con stock bajo"
-                }
-                HomeModuleCard(
-                    title = "Alertas",
-                    subtitle = alertSubtitle,
-                    icon = Icons.Outlined.NotificationsActive,
-                    iconContainerColor = if (lowStockCount > 0) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = if (lowStockCount > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.primary,
-                    subtitleColor = if (lowStockCount > 0) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                    tag = "home_card_alerts",
-                    onClick = onOpenAlerts
-                )
-            }
-
-            item {
-                HomeModuleCard(
-                    title = "Reportes",
-                    subtitle = "Ventas, ganancias y gráficos diarios",
-                    icon = Icons.Outlined.BarChart,
-                    iconContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    iconTint = MaterialTheme.colorScheme.primary,
-                    subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    tag = "home_card_reports",
-                    onClick = onOpenReports
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeModuleCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    iconContainerColor: Color,
-    iconTint: Color,
-    subtitleColor: Color,
-    tag: String,
-    onClick: () -> Unit
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(onClick = onClick)
-            .testTag(tag)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(48.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(iconContainerColor),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = subtitleColor,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            Icon(
-                imageVector = Icons.Outlined.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
-}
+import com.example.util.matchesSearch
+import java.util.Locale
 
 @Composable
 fun InventoryScreen(
@@ -283,12 +98,11 @@ fun InventoryScreen(
     modifier: Modifier = Modifier
 ) {
     var showAddDialog by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
-    val visibleProducts = if (filter == InventoryFilter.LOW_STOCK) {
-        products.filter { it.isLowStock }
-    } else {
-        products
-    }
+    val visibleProducts = products
+        .filter { filter != InventoryFilter.LOW_STOCK || it.isLowStock }
+        .filter { it.matchesSearch(searchQuery) }
 
     CenteredPageContainer(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -336,6 +150,15 @@ fun InventoryScreen(
                         )
                     }
                 }
+            }
+
+            item {
+                SearchBar(
+                    query = searchQuery,
+                    onQueryChange = { searchQuery = it },
+                    placeholder = "Buscar por nombre, SKU o categoría",
+                    tag = "inventory_search"
+                )
             }
 
             item {
@@ -388,7 +211,11 @@ fun InventoryScreen(
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
-                                text = "Sin productos con stock bajo",
+                                text = when {
+                                    searchQuery.isNotBlank() -> "Sin resultados para \"${searchQuery.trim()}\""
+                                    filter == InventoryFilter.LOW_STOCK -> "Sin productos con stock bajo"
+                                    else -> "Aún no hay productos registrados"
+                                },
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
@@ -407,7 +234,8 @@ fun InventoryScreen(
     }
 
     if (showAddDialog) {
-        AddProductDialog(
+        ProductFormDialog(
+            product = null,
             isSubmitting = isSubmitting,
             onDismiss = { showAddDialog = false },
             onSave = { name, category, iconKey, stock, minStock, price, cost, onError ->
@@ -429,7 +257,8 @@ fun InventoryScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun AddProductDialog(
+private fun ProductFormDialog(
+    product: Product?,
     isSubmitting: Boolean,
     onDismiss: () -> Unit,
     onSave: (
@@ -449,16 +278,39 @@ private fun AddProductDialog(
         "Granos" to "rice",
         "Panadería" to "bread",
         "Bebidas" to "drinks",
+        "Carnes" to "meat",
+        "Frutas y verduras" to "produce",
+        "Snacks" to "snacks",
+        "Limpieza" to "cleaning",
+        "Higiene" to "hygiene",
+        "Ropa de mujer" to "clothing_women",
+        "Ropa de hombre" to "clothing_men",
+        "Ropa infantil" to "clothing_kids",
+        "Ropa interior y medias" to "underwear",
+        "Calzado" to "footwear",
+        "Accesorios" to "accessories",
         "Otros" to "store"
-    )
+    ).let { base ->
+        // Keep categories created before this list existed selectable when editing.
+        if (product != null && base.none { it.first == product.category }) {
+            base + (product.category to product.iconKey)
+        } else {
+            base
+        }
+    }
+    val isEditing = product != null
 
-    var name by rememberSaveable { mutableStateOf("") }
-    var selectedCategory by rememberSaveable { mutableStateOf("Despensa") }
-    var selectedIconKey by rememberSaveable { mutableStateOf("oil") }
-    var stockText by rememberSaveable { mutableStateOf("0") }
-    var minStockText by rememberSaveable { mutableStateOf("5") }
-    var salePriceText by rememberSaveable { mutableStateOf("") }
-    var costPriceText by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(product?.fullName ?: "") }
+    var selectedCategory by rememberSaveable { mutableStateOf(product?.category ?: "Despensa") }
+    var selectedIconKey by rememberSaveable { mutableStateOf(product?.iconKey ?: "oil") }
+    var stockText by rememberSaveable { mutableStateOf(product?.stock?.toString() ?: "0") }
+    var minStockText by rememberSaveable { mutableStateOf(product?.minStock?.toString() ?: "5") }
+    var salePriceText by rememberSaveable {
+        mutableStateOf(product?.let { String.format(Locale.US, "%.2f", it.salePrice) } ?: "")
+    }
+    var costPriceText by rememberSaveable {
+        mutableStateOf(product?.let { String.format(Locale.US, "%.2f", it.costPrice) } ?: "")
+    }
     var formError by remember { mutableStateOf<String?>(null) }
 
     Dialog(
@@ -481,7 +333,7 @@ private fun AddProductDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Agregar producto",
+                    text = if (isEditing) "Editar producto" else "Agregar producto",
                     style = MaterialTheme.typography.headlineMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -551,7 +403,7 @@ private fun AddProductDialog(
                             stockText = raw.filter { it.isDigit() }.take(5)
                             formError = null
                         },
-                        label = { Text("Stock inicial") },
+                        label = { Text(if (isEditing) "Stock actual" else "Stock inicial") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Number,
@@ -819,7 +671,22 @@ private fun InventoryProductCard(
 fun ProductDetailScreen(
     product: Product?,
     movements: List<StockMovement>,
+    isSubmitting: Boolean,
     onRestockClick: (String) -> Unit,
+    onUpdateProduct: (
+        id: String,
+        name: String,
+        category: String,
+        iconKey: String,
+        stock: Long,
+        minStock: Long,
+        salePrice: Double,
+        costPrice: Double,
+        onSuccess: () -> Unit,
+        onError: (String) -> Unit
+    ) -> Unit,
+    onDeleteProduct: (id: String, onSuccess: () -> Unit, onError: (String) -> Unit) -> Unit,
+    onDeleted: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     if (product == null) {
@@ -834,6 +701,9 @@ fun ProductDetailScreen(
     }
 
     val productMovements = movements.filter { it.productId == product.id }
+    var showEditDialog by rememberSaveable { mutableStateOf(false) }
+    var showDeleteDialog by rememberSaveable { mutableStateOf(false) }
+    var deleteError by remember { mutableStateOf<String?>(null) }
 
     CenteredPageContainer(modifier = modifier.fillMaxSize()) {
         LazyColumn(
@@ -973,6 +843,51 @@ fun ProductDetailScreen(
                 }
             }
 
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { showEditDialog = true },
+                        shape = CircleShape,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("detail_edit_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Editar")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            deleteError = null
+                            showDeleteDialog = true
+                        },
+                        shape = CircleShape,
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.error
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("detail_delete_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.DeleteOutline,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Eliminar")
+                    }
+                }
+            }
+
             if (product.isLowStock) {
                 item {
                     Button(
@@ -1017,6 +932,75 @@ fun ProductDetailScreen(
             }
         }
     }
+    if (showEditDialog) {
+        ProductFormDialog(
+            product = product,
+            isSubmitting = isSubmitting,
+            onDismiss = { showEditDialog = false },
+            onSave = { name, category, iconKey, stock, minStock, price, cost, onError ->
+                onUpdateProduct(
+                    product.id,
+                    name,
+                    category,
+                    iconKey,
+                    stock,
+                    minStock,
+                    price,
+                    cost,
+                    { showEditDialog = false },
+                    onError
+                )
+            }
+        )
+    }
+
+    if (showDeleteDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isSubmitting) showDeleteDialog = false },
+            title = { Text("Eliminar producto") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "¿Eliminar \"${product.fullName}\" del inventario? " +
+                            "Esta acción no se puede deshacer."
+                    )
+                    if (deleteError != null) {
+                        Text(
+                            text = deleteError.orEmpty(),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDeleteProduct(
+                            product.id,
+                            {
+                                showDeleteDialog = false
+                                onDeleted()
+                            },
+                            { msg -> deleteError = msg }
+                        )
+                    },
+                    enabled = !isSubmitting,
+                    modifier = Modifier.testTag("confirm_delete_button")
+                ) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteDialog = false },
+                    enabled = !isSubmitting
+                ) {
+                    Text("Cancelar")
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -1026,6 +1010,7 @@ private fun MovementRowCard(movement: StockMovement) {
         MovementType.PURCHASE -> Icons.Outlined.AddCircleOutline
         MovementType.VOICE_SALE -> Icons.Outlined.Mic
         MovementType.COUNTER_SALE -> Icons.Outlined.PointOfSale
+        MovementType.ADJUSTMENT -> Icons.Outlined.Tune
     }
     val deltaText = if (isPositive) "+${movement.quantityDelta} uds" else "${movement.quantityDelta} uds"
     val deltaColor = if (isPositive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

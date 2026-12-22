@@ -28,6 +28,9 @@ interface StoreDao {
     @Query("SELECT * FROM daily_stats WHERE id = 'today' LIMIT 1")
     suspend fun getDailyStatsOnce(): DailyStatsEntity?
 
+    @Query("DELETE FROM products WHERE id = :id")
+    suspend fun deleteProductById(id: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertProducts(products: List<ProductEntity>)
 
@@ -73,6 +76,17 @@ interface StoreDao {
         updatedProducts.forEach { updateProduct(it) }
         insertMovements(movements)
         upsertDailyStats(updatedStats)
+    }
+
+    @Transaction
+    suspend fun updateProductTransaction(
+        product: ProductEntity,
+        adjustment: StockMovementEntity?
+    ) {
+        updateProduct(product)
+        if (adjustment != null) {
+            insertMovements(listOf(adjustment))
+        }
     }
 
     @Transaction

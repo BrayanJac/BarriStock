@@ -51,7 +51,8 @@ data class StockMovement(
 enum class MovementType {
     PURCHASE,
     VOICE_SALE,
-    COUNTER_SALE;
+    COUNTER_SALE,
+    ADJUSTMENT;
 
     companion object {
         fun fromRaw(raw: String): MovementType =
